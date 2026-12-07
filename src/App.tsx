@@ -71,7 +71,7 @@ function SyncBadge({ onClick }: { onClick: () => void }) {
 
 export default function App() {
   const m = useModel();
-  const [view, setView] = useState('overview');
+  const [view, setView] = useState('budgets'); // the app opens on Budgets
   const [month, setMonth] = useState(curMonth());
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [filter, setFilter] = useState<TxFilter>(NO_FILTER);
