@@ -926,4 +926,5 @@ export default [
   "Hent",
   "Hvert hentet sprog gør scanningen lidt langsommere. Kun sprogfilen hentes; kvitteringsbilleder forlader aldrig denne enhed.",
   "For at læse kvitteringer på {lang} skal du hente tekstlæseren under Indstillinger → Læsning af kvitteringer.",
+  "Fortsætter, hvor du slap.",
 ];

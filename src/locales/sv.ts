@@ -926,4 +926,5 @@ export default [
   "Ladda ner",
   "Varje nedladdat språk gör skanningen lite långsammare. Bara språkfilen laddas ner; kvittofoton lämnar aldrig den här enheten.",
   "För att läsa kvitton på {lang}, ladda ner textläsaren under Inställningar → Läsa kvitton.",
+  "Fortsätter där du slutade.",
 ];

@@ -926,4 +926,5 @@ export default [
   "Unduh",
   "Setiap bahasa yang diunduh membuat pemindaian sedikit lebih lambat. Hanya file bahasa yang diunduh; foto struk tidak pernah keluar dari perangkat ini.",
   "Untuk membaca struk berbahasa {lang}, unduh pembaca teksnya di Pengaturan → Membaca struk.",
+  "Melanjutkan dari yang terakhir Anda isi.",
 ];

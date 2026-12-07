@@ -926,4 +926,5 @@ export default [
   "I-download",
   "Bawat na-download na wika ay nagpapabagal nang kaunti sa pag-scan. Ang file ng wika lang ang dina-download; hindi kailanman umaalis sa device na ito ang mga larawan ng resibo.",
   "Para mabasa ang mga resibong nasa {lang}, i-download ang text reader nito sa Settings → Pagbasa ng resibo.",
+  "Itinuloy mula sa iniwan mo.",
 ];

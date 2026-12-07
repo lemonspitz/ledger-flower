@@ -531,7 +531,7 @@ input, select, textarea { border-radius: 12px; }
 .charge small { font-variant-numeric: tabular-nums; }
 
 /* ── App lock ── */
-.lock { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); overflow: auto; }
+.lock { position: fixed; inset: 0; z-index: 100; background: var(--page); display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); overflow: auto; }
 .lock-art { position: absolute; inset: auto -10vmin -12vmin auto; width: min(70vmin, 520px); opacity: .35; pointer-events: none; }
 .lock-art svg { width: 100%; }
 .lock-box { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(340px, 100%); padding: 28px 22px; border-radius: 28px;
@@ -611,3 +611,4 @@ input, select, textarea { border-radius: 12px; }
 }
 @keyframes tab-nudge { 0%, 70%, 100% { transform: translateX(-50%); } 80% { transform: translate(-50%, -5px); } 90% { transform: translate(-50%, -1px); } }
 @media (prefers-reduced-motion: reduce) { .tabs .dock-tab.new { animation: none; } }
+.draft-note { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; color: var(--good-ink); }

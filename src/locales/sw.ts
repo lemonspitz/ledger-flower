@@ -926,4 +926,5 @@ export default [
   "Pakua",
   "Kila lugha iliyopakuliwa hufanya uchanganuzi kuwa wa polepole kidogo. Faili ya lugha pekee ndiyo inayopakuliwa; picha za risiti haziondoki kwenye kifaa hiki kamwe.",
   "Ili kusoma risiti za {lang}, pakua kisomaji cha maandishi katika Mipangilio → Kusoma risiti.",
+  "Tunaendelea pale ulipoishia.",
 ];

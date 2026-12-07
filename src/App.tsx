@@ -11,7 +11,8 @@ import { ImportDialog } from './ImportDialog';
 import { OcrCard } from './OcrCard';
 import { readFile, type Sheet } from './importer';
 import { demoData } from './demo';
-import { Dialogs, type Dialog } from './forms';
+import { Dialogs, type Dialog, type TxDraft } from './forms';
+import { loadDraft } from './draft';
 import { flushSave, getData, replaceAll, put, runRecurring, type Data, type Settings, type NumFmt } from './store';
 import { DEFAULT_RELAYS, loadPrefs, newSyncCode, normalizeCode, savePrefs, sync, type LocalPrefs } from './sync';
 import { Card, Field, Icon, Seg } from './ui';
@@ -74,6 +75,9 @@ export default function App() {
   const [view, setView] = useState('budgets'); // the app opens on Budgets
   const [month, setMonth] = useState(curMonth());
   const [dialog, setDialog] = useState<Dialog | null>(null);
+  // If the phone closed the app while a transaction was half-entered (e.g. while checking a receipt in another app),
+  // open the form again with what was typed.
+  useEffect(() => { const d = loadDraft<TxDraft>('tx'); if (d) setDialog({ k: 'tx', tx: d.txId ? getData().tx[d.txId] : undefined }); }, []);
   const [filter, setFilter] = useState<TxFilter>(NO_FILTER);
   const [prefs, setPrefsState] = useState<LocalPrefs>(loadPrefs);
   const setPrefs = useCallback((p: LocalPrefs) => { savePrefs(p); setPrefsState(p); }, []);
@@ -175,12 +179,13 @@ export default function App() {
     window.addEventListener('pointercancel', up);
   };
 
-  if (locked && prefs.lock) return <><Backdrop flower={plant} /><LockScreen lock={prefs.lock} flower={plant} onUnlock={unlock} onErase={eraseDevice} /></>;
+  // The lock screen covers the app instead of replacing it, so a half-filled form is still there after unlocking.
+  const isLocked = !!(locked && prefs.lock);
 
   return (
     <>
     <Backdrop flower={plant} />
-    <div className={`app${hidden && prefs.lock ? ' privacy' : ''}`}>
+    <div className={`app${hidden && prefs.lock ? ' privacy' : ''}`} inert={isLocked} aria-hidden={isLocked || undefined}>
       <aside className="side">
         <div className="brand"><img className="logo" src="./icon.svg" alt="" width={26} height={26} />Ledger Flower</div>
         <nav>{nav().map(([id, label, icon]) => <button key={id} className={view === id ? 'on' : ''} onClick={() => go(id)}><Icon name={icon} />{label}</button>)}</nav>
@@ -213,6 +218,7 @@ export default function App() {
         onPick={(id) => { setSheet(false); setPull(null); go(id); }} onClose={() => { setSheet(false); setPull(null); }} />}
       {dialog && <Dialogs d={dialog} m={m} close={() => setDialog(null)} />}
     </div>
+    {isLocked && <LockScreen lock={prefs.lock!} flower={plant} onUnlock={unlock} onErase={eraseDevice} />}
     </>
   );
 }

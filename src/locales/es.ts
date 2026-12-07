@@ -926,4 +926,5 @@ export default [
   "Descargar",
   "Cada idioma descargado hace el escaneo un poco más lento. Solo se descarga el archivo del idioma; las fotos de los tickets nunca salen de este dispositivo.",
   "Para leer tickets en {lang}, descarga su lector de texto en Ajustes → Lectura de tickets.",
+  "Seguimos donde lo dejaste.",
 ];

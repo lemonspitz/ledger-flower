@@ -926,4 +926,5 @@ export default [
   "Lataa",
   "Jokainen ladattu kieli hidastaa skannausta hieman. Vain kielitiedosto ladataan; kuittikuvat eivät koskaan lähde tältä laitteelta.",
   "Lukeaksesi kuitteja kielellä {lang} lataa tekstinlukija kohdassa Asetukset → Kuittien luku.",
+  "Jatketaan siitä, mihin jäit.",
 ];

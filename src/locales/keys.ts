@@ -924,7 +924,8 @@ export const KEYS: string[] = [
  "Remove",
  "Download",
  "Each downloaded language makes scanning a little slower. Only the language file is downloaded; receipt photos never leave this device.",
- "To read receipts printed in {lang}, download its text reader in Settings → Receipt reading."
+ "To read receipts printed in {lang}, download its text reader in Settings → Receipt reading.",
+ "Picked up where you left off."
 ];
 export const PLURAL_ONE: Record<string, string> = {
  "Sending your data… {n} parts left": "Sending your data… {n} part left",

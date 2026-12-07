@@ -926,4 +926,5 @@ export default [
   "Tải xuống",
   "Mỗi ngôn ngữ đã tải làm việc quét chậm hơn một chút. Chỉ tệp ngôn ngữ được tải về; ảnh hóa đơn không bao giờ rời khỏi thiết bị này.",
   "Để đọc hóa đơn in bằng {lang}, hãy tải trình đọc chữ trong Cài đặt → Đọc hóa đơn.",
+  "Tiếp tục từ chỗ bạn đang nhập dở.",
 ];

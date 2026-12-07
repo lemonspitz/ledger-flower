@@ -926,4 +926,5 @@ export default [
   "Last ned",
   "Hvert nedlastede språk gjør skanningen litt tregere. Bare språkfilen lastes ned; kvitteringsbilder forlater aldri denne enheten.",
   "For å lese kvitteringer på {lang}, last ned tekstleseren i Innstillinger → Lesing av kvitteringer.",
+  "Fortsetter der du slapp.",
 ];

@@ -926,4 +926,5 @@ export default [
   "Muat turun",
   "Setiap bahasa yang dimuat turun menjadikan imbasan sedikit perlahan. Hanya fail bahasa dimuat turun; foto resit tidak pernah keluar dari peranti ini.",
   "Untuk membaca resit dalam {lang}, muat turun pembaca teksnya di Tetapan → Membaca resit.",
+  "Menyambung dari tempat anda berhenti.",
 ];

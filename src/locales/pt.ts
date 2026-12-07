@@ -926,4 +926,5 @@ export default [
   "Baixar",
   "Cada idioma baixado deixa a leitura um pouco mais lenta. Só o arquivo do idioma é baixado; as fotos dos recibos nunca saem deste aparelho.",
   "Para ler recibos em {lang}, baixe o leitor de texto em Ajustes → Leitura de recibos.",
+  "Continuando de onde você parou.",
 ];

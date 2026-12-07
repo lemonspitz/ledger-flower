@@ -926,4 +926,5 @@ export default [
   "Herunterladen",
   "Jede heruntergeladene Sprache macht das Scannen etwas langsamer. Nur die Sprachdatei wird heruntergeladen; Belegfotos verlassen dieses Gerät nie.",
   "Um Belege auf {lang} zu lesen, laden Sie die Texterkennung unter Einstellungen → Belege lesen herunter.",
+  "Dort weitergemacht, wo Sie aufgehört haben.",
 ];

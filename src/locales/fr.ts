@@ -926,4 +926,5 @@ export default [
   "Télécharger",
   "Chaque langue téléchargée ralentit un peu la lecture. Seul le fichier de langue est téléchargé ; les photos de tickets ne quittent jamais cet appareil.",
   "Pour lire des tickets en {lang}, téléchargez son module de lecture dans Réglages → Lecture des tickets.",
+  "On reprend là où vous en étiez.",
 ];

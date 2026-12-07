@@ -6,6 +6,7 @@ import { Share } from '@capacitor/share';
 import { fmtInput, parseAmount, type Model } from './calc';
 import { scanReceipt, type Receipt } from './receipt';
 import { installedModels, modelForLang } from './ocrModels';
+import { loadDraft, saveDraft } from './draft';
 import { computeBill, ratesOf, type BillItem } from './split';
 import { put, txId, type PayKind, type Tx } from './store';
 import { Field, Icon, Modal, Seg } from './ui';
@@ -15,6 +16,7 @@ export const OWED_ACC = 'acc_owed';
 const ME = 'me';
 
 export interface BillInit { place: string; date: string; items: { name: string; amount: number }[] }
+interface BillDraft { place: string; people: string[]; rows: Row[]; service: string; tax: string; svcMode: 'amt' | 'pct'; taxMode: 'amt' | 'pct'; taxOnService: boolean; printedTax?: number; date: string; receiptTotal?: number; discount: string; paidAll: boolean; note: string }
 export interface BillCtx { acc: string; cat?: string; sub?: string; pm?: PayKind; pmid?: string }
 
 interface Row extends Omit<BillItem, 'unit'> { id: number; price: string }
@@ -34,29 +36,38 @@ export async function shareText(title: string, text: string): Promise<'shared' |
 const MOBILE = Capacitor.isNativePlatform() || /Android|iPhone|iPad/i.test(navigator.userAgent);
 
 export function BillSplit({ m, init, ctx, onBack, onSaved, onScanned }: { m: Model; init: BillInit; ctx: BillCtx; onBack: () => void; onSaved: () => void; onScanned?: (r: Receipt) => void }) {
-  const [place, setPlace] = useState(init.place);
-  const [people, setPeople] = useState<string[]>([ME]);
-  const [rows, setRows] = useState<Row[]>(() => (init.items.length ? init.items.map((i) => newRow(i.name, money(i.amount))) : [newRow()]));
+  // A bill being typed in is kept on this device (see draft.ts), so switching apps to check the receipt loses nothing.
+  const [draft] = useState(() => loadDraft<BillDraft>('bill'));
+  const [place, setPlace] = useState(draft?.place ?? init.place);
+  const [people, setPeople] = useState<string[]>(draft?.people ?? [ME]);
+  const [rows, setRows] = useState<Row[]>(() => {
+    if (draft?.rows?.length) { seq = Math.max(seq, ...draft.rows.map((r) => r.id)); return draft.rows; }
+    return init.items.length ? init.items.map((i) => newRow(i.name, money(i.amount))) : [newRow()];
+  });
   // Service and tax are entered either as printed amounts (Rp) — the app works out the rate — or as rates (%).
-  const [service, setService] = useState('');
-  const [tax, setTax] = useState('');
-  const [svcMode, setSvcMode] = useState<'amt' | 'pct'>('amt');
-  const [taxMode, setTaxMode] = useState<'amt' | 'pct'>('amt');
-  const [taxOnService, setTaxOnService] = useState(true);
-  const [printedTax, setPrintedTax] = useState<number | undefined>();
-  const [date, setDate] = useState(init.date);
-  const [receiptTotal, setReceiptTotal] = useState<number | undefined>();
+  const [service, setService] = useState(draft?.service ?? '');
+  const [tax, setTax] = useState(draft?.tax ?? '');
+  const [svcMode, setSvcMode] = useState<'amt' | 'pct'>(draft?.svcMode ?? 'amt');
+  const [taxMode, setTaxMode] = useState<'amt' | 'pct'>(draft?.taxMode ?? 'amt');
+  const [taxOnService, setTaxOnService] = useState(draft?.taxOnService ?? true);
+  const [printedTax, setPrintedTax] = useState<number | undefined>(draft?.printedTax);
+  const [date, setDate] = useState(draft?.date ?? init.date);
+  const [receiptTotal, setReceiptTotal] = useState<number | undefined>(draft?.receiptTotal);
   // The app's language uses a script the built-in reader can't read, and its model isn't downloaded yet.
   const [needModel, setNeedModel] = useState('');
   useEffect(() => { const want = modelForLang(getLang()); if (want) void installedModels().then((have) => setNeedModel(have.includes(want.code) ? '' : want.name)); }, []);
   const [scan, setScan] = useState<{ busy?: boolean; progress?: number; stage?: 'reading' | 'checking'; error?: string; done?: string; text?: string }>({});
   const fileRef = useRef<HTMLInputElement>(null);
   const camRef = useRef<HTMLInputElement>(null);
-  const [discount, setDiscount] = useState('');
-  const [paidAll, setPaidAll] = useState(true);
+  const [discount, setDiscount] = useState(draft?.discount ?? '');
+  const [paidAll, setPaidAll] = useState(draft?.paidAll ?? true);
   const [adding, setAdding] = useState<string | null>(null);
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState(draft?.note ?? '');
   const [error, setError] = useState('');
+  const current: BillDraft = { place, people, rows, service, tax, svcMode, taxMode, taxOnService, printedTax, date, receiptTotal, discount, paidAll, note };
+  const [start] = useState(() => JSON.stringify(current));
+  const snapshot = JSON.stringify(current);
+  useEffect(() => { if (draft || snapshot !== start) saveDraft('bill', current); }, [snapshot]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pastFriends = useMemo(() => [...new Set(m.txs.map((t) => t.who).filter((w): w is string => !!w))].slice(0, 30), [m.txs]);
   const label = (k: string) => (k === ME ? t('Me') : k);

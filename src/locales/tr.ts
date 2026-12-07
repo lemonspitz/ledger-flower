@@ -926,4 +926,5 @@ export default [
   "İndir",
   "İndirdiğiniz her dil taramayı biraz yavaşlatır. Yalnızca dil dosyası indirilir; fiş fotoğrafları bu cihazdan asla çıkmaz.",
   "{lang} fişleri okumak için metin okuyucusunu Ayarlar → Fiş okuma bölümünden indirin.",
+  "Kaldığınız yerden devam ediliyor.",
 ];

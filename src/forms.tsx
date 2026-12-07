@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { OPS, decimalSeparator, evalExpr, fmtInput, parseAmount, type Model } from './calc';
 import { put, remove, today, txId, uid, type Account, type Category, type Goal, type PayKind, type PayMethod, type Recurring, type Tx, type TxType } from './store';
@@ -6,6 +6,7 @@ import { merchantSub, type Receipt } from './receipt';
 import { BillSplit, type BillInit } from './bill';
 import { Field, Icon, Modal, Seg } from './ui';
 import { accLabel, catLabel, subLabel, t, tp } from './i18n';
+import { clearDraft, loadDraft, saveDraft } from './draft';
 
 const MOBILE = Capacitor.isNativePlatform() || /Android|iPhone|iPad/i.test(navigator.userAgent);
 
@@ -48,24 +49,37 @@ function Actions({ onDelete, close, label = t('Save'), disabled }: { onDelete?: 
 }
 
 
-function TxForm({ m, tx, preset, close }: { m: Model; tx?: Tx; preset?: Partial<Tx>; close: () => void }) {
+/** A half-filled transaction, kept while you look at something in another app (see draft.ts). */
+export interface TxDraft { txId?: string; type: TxType; amount: string; date: string; acc: string; toAcc: string; cat: string; sub: string; note: string; pm?: PayKind; pmid?: string; bill: BillInit | null }
+
+function TxForm({ m, tx, preset, close: closeForm }: { m: Model; tx?: Tx; preset?: Partial<Tx>; close: () => void }) {
+  // Pick up a draft of this same form (a new transaction, or the same one being edited); not when the form was opened pre-filled.
+  const [draft] = useState(() => { const d = preset ? null : loadDraft<TxDraft>('tx'); return d && (d.txId ?? '') === (tx?.id ?? '') ? d : null; });
   const init = tx ?? preset ?? {};
-  const [type, setType] = useState<TxType>(init.type ?? 'expense');
-  const [amount, setAmount] = useState(amt(init.amount));
-  const [date, setDate] = useState(init.date ?? today());
-  const [acc, setAcc] = useState(init.acc ?? m.accounts[0]?.id ?? '');
-  const [toAcc, setToAcc] = useState(init.toAcc ?? m.accounts.find((a) => a.id !== acc)?.id ?? '');
-  const [cat, setCat] = useState(init.cat ?? '');
-  const [sub, setSub] = useState(init.sub ?? '');
+  const [type, setType] = useState<TxType>(draft?.type ?? init.type ?? 'expense');
+  const [amount, setAmount] = useState(draft?.amount ?? amt(init.amount));
+  const [date, setDate] = useState(draft?.date ?? init.date ?? today());
+  const [acc, setAcc] = useState(draft?.acc ?? init.acc ?? m.accounts[0]?.id ?? '');
+  const [toAcc, setToAcc] = useState(draft?.toAcc ?? init.toAcc ?? m.accounts.find((a) => a.id !== acc)?.id ?? '');
+  const [cat, setCat] = useState(draft?.cat ?? init.cat ?? '');
+  const [sub, setSub] = useState(draft?.sub ?? init.sub ?? '');
   const [newSub, setNewSub] = useState<string | null>(null);
-  const [note, setNote] = useState(init.note ?? '');
+  const [note, setNote] = useState(draft?.note ?? init.note ?? '');
   // New expenses start with however the last expense was paid.
   const lastPaid = tx ? undefined : m.txs.find((x) => x.type === 'expense' && x.pm);
-  const [pm, setPm] = useState<PayKind | undefined>(init.pm ?? lastPaid?.pm);
-  const [pmid, setPmid] = useState<string | undefined>(init.pmid ?? lastPaid?.pmid);
+  const [pm, setPm] = useState<PayKind | undefined>(draft ? draft.pm : init.pm ?? lastPaid?.pm);
+  const [pmid, setPmid] = useState<string | undefined>(draft ? draft.pmid : init.pmid ?? lastPaid?.pmid);
   const [newMethod, setNewMethod] = useState<{ name: string; last4: string } | null>(null);
   const [pad, setPad] = useState(MOBILE);
-  const [bill, setBill] = useState<BillInit | null>(null);
+  const [bill, setBill] = useState<BillInit | null>(draft?.bill ?? null);
+
+  // Keep what has been typed, so it survives the phone closing the app in the background. Untouched forms leave nothing behind.
+  const current: TxDraft = { txId: tx?.id, type, amount, date, acc, toAcc, cat, sub, note, pm, pmid, bill };
+  const [start] = useState(() => JSON.stringify(current));
+  const snapshot = JSON.stringify(current);
+  useEffect(() => { if (draft || snapshot !== start) saveDraft('tx', current); }, [snapshot]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** Saved, cancelled or deleted: the draft is no longer needed. */
+  const close = () => { clearDraft('tx', 'bill'); closeForm(); };
 
   const cats = m.categories.filter((c) => c.kind === type);
   const sel = cats.some((c) => c.id === cat) ? cat : cats[0]?.id;
@@ -110,11 +124,12 @@ function TxForm({ m, tx, preset, close }: { m: Model; tx?: Tx; preset?: Partial<
   };
 
   const openBill = () => setBill({ place: note.trim(), date, items: [] });
-  if (bill) return <BillSplit m={m} init={bill} ctx={{ acc, cat: sel, sub: subs.includes(sub) ? sub : undefined, pm, pmid: pm === 'cash' ? undefined : pmid }} onBack={() => setBill(null)} onSaved={close} onScanned={applyScan} />;
+  if (bill) return <BillSplit m={m} init={bill} ctx={{ acc, cat: sel, sub: subs.includes(sub) ? sub : undefined, pm, pmid: pm === 'cash' ? undefined : pmid }} onBack={() => { clearDraft('bill'); setBill(null); }} onSaved={close} onScanned={applyScan} />;
 
   return (
     <Modal title={tx ? t('Edit transaction') : t('New transaction')} onClose={close} footer={<Actions close={close} disabled={!ok} label={t('Save')} onDelete={tx ? () => remove('tx', tx.id) : undefined} />}>
       <form id="dlg" onSubmit={save} className="form">
+        {draft && <p className="draft-note"><Icon name="check" size={14} />{t('Picked up where you left off.')}</p>}
         <Seg value={type} onChange={setType} options={[['expense', t('Expense')], ['income', t('Income')], ['transfer', t('Transfer')]]} />
         {!tx && type === 'expense' && (
           <button type="button" className="bill-entry" onClick={openBill}>
